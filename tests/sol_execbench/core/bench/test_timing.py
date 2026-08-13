@@ -368,12 +368,23 @@ class TestBenchTimeWithCUDAEvents:
         result = _summarize_statistics(times, "mean")
         assert result == 0.5
 
-    def test_bench_time_with_cuda_events_return_modes(self):
+    def test_bench_time_with_cuda_events_return_modes(self, monkeypatch):
         """Different return_mode values produce correct summaries."""
-        times = [1.0, 2.0, 3.0, 4.0, 5.0]
-        assert _summarize_statistics(times, "mean") == 3.0
-        assert _summarize_statistics(times, "median") == 3.0
-        assert _summarize_statistics(times, "all") == times
+        MockEvent = self._make_mock_event(0.5)
+        monkeypatch.setattr(torch.cuda, "Event", MockEvent)
+        monkeypatch.setattr(torch.cuda, "synchronize", lambda: None)
+
+        warmup, rep = 2, 5
+
+        assert bench_time_with_cuda_events(
+            lambda: None, warmup=warmup, rep=rep, return_mode="mean"
+        ) == pytest.approx(0.5)
+        assert bench_time_with_cuda_events(
+            lambda: None, warmup=warmup, rep=rep, return_mode="median"
+        ) == pytest.approx(0.5)
+        assert bench_time_with_cuda_events(
+            lambda: None, warmup=warmup, rep=rep, return_mode="all"
+        ) == [0.5] * rep
 
 
 # ---------------------------------------------------------------------------
