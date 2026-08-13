@@ -31,17 +31,27 @@ _libstdcxx.__cxa_demangle.argtypes = [
     ctypes.POINTER(ctypes.c_size_t),
     ctypes.POINTER(ctypes.c_int),
 ]
-_libstdcxx.__cxa_demangle.restype = ctypes.c_char_p
+_libstdcxx.__cxa_demangle.restype = ctypes.c_void_p
+
+# __cxa_demangle allocates the returned string with malloc when output_buffer
+# is NULL.  Free it with the process libc free to avoid leaking memory for
+# every unique mangled kernel name.
+_libc = ctypes.CDLL(None)
+_libc.free.argtypes = [ctypes.c_void_p]
+_libc.free.restype = None
 
 
 @lru_cache(maxsize=4096)
 def _demangle(name: str) -> str:
     """Return the demangled C++ symbol name when libstdc++ can decode it."""
     status = ctypes.c_int()
-    result = _libstdcxx.__cxa_demangle(name.encode(), None, None, ctypes.byref(status))
+    ptr = _libstdcxx.__cxa_demangle(name.encode(), None, None, ctypes.byref(status))
     if status.value != 0:
         return name
-    return result.decode().replace(" >", ">")
+    try:
+        return ctypes.string_at(ptr).decode().replace(" >", ">")
+    finally:
+        _libc.free(ptr)
 
 
 @dataclass(frozen=True)
