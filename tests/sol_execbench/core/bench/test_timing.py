@@ -368,7 +368,7 @@ class TestBenchTimeWithCUDAEvents:
         result = _summarize_statistics(times, "mean")
         assert result == 0.5
 
-    def test_bench_time_with_cuda_events_return_modes(self):
+    def test_summarize_statistics_return_modes(self):
         """Different return_mode values produce correct summaries."""
         times = [1.0, 2.0, 3.0, 4.0, 5.0]
         assert _summarize_statistics(times, "mean") == 3.0
