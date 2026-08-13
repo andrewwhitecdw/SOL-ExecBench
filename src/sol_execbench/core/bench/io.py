@@ -238,7 +238,7 @@ def _is_positive_tensor(name: str, description: Optional[str]) -> bool:
     if name.endswith(("_rstd", "_std", "_variance", "_var")):
         return True
     base = name.rstrip("0123456789")
-    if base in positive_names or base.endswith(("_rstd", "_std", "_var")):
+    if base in positive_names or base.endswith(("_rstd", "_std", "_variance", "_var")):
         return True
     return False
 
