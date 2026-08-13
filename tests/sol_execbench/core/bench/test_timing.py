@@ -347,14 +347,19 @@ class TestBenchTimeWithCUDAEvents:
 
         def setup():
             setup_calls.append(1)
-            return "data"
+            return ["data"]
 
-        def fn(data):
-            fn_calls.append(data)
+        def fn(args):
+            fn_calls.append(args[0])
 
-        # Can't test do_bench directly without CUDA
-        # Instead, test clone_args + setup integration at unit level
-        pass  # Covered by clone_args tests above
+        # Mock CUDA Event/synchronize let us exercise the full timing loop
+        # without a real GPU while still verifying the setup contract.
+        times = bench_time_with_cuda_events(fn, warmup=0, rep=3, setup=setup)
+        assert setup_calls == [1, 1, 1]
+        assert fn_calls == ["data", "data", "data"]
+        assert isinstance(times, list)
+        assert len(times) == 3
+        assert all(t > 0 for t in times)
 
     def test_bench_time_with_cuda_events_warmup_and_rep(self, monkeypatch):
         """Warmup and rep counts are respected."""
