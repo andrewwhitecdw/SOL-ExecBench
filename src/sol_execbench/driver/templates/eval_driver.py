@@ -372,10 +372,6 @@ if bench_config.lock_clocks and not _clocks_locked:
     sys.exit(0)
 
 set_seed(bench_config.seed)
-_inputs = None
-_ref_outputs = None
-_user_outputs = None
-_timing_outputs = None
 for _workload in workloads:
     # Free GPU memory held by previous workload's tensors.
     # PyTorch's CUDA caching allocator retains freed blocks.
