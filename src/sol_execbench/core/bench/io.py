@@ -605,7 +605,6 @@ class ShiftingMemoryPoolAllocator:
         self._total_iterations = total_iterations
         self._input_entries: List[Dict[str, Any]] = []
         self._output_entries: List[Dict[str, Any]] = []
-        self._live_rebased_tensors: List[torch.Tensor] = []
         self._offset_blocks = self._compute_offset_blocks(total_iterations, seed)
 
         for inp in inputs:
@@ -700,7 +699,6 @@ class ShiftingMemoryPoolAllocator:
             shifted = _rebase_tensor_storage(
                 entry["pool"].as_strided(entry["shape"], entry["strides"], start)
             )
-            self._live_rebased_tensors.append(shifted)
             result.append(shifted)
 
         for entry in self._output_entries:
@@ -709,7 +707,6 @@ class ShiftingMemoryPoolAllocator:
             shifted = _rebase_tensor_storage(
                 entry["pool"].as_strided(entry["shape"], entry["strides"], start)
             )
-            self._live_rebased_tensors.append(shifted)
             result.append(shifted)
 
         self._call_idx += 1
