@@ -402,9 +402,10 @@ class TestBenchTimeWithCUDAEventsGPU:
         """Repeated trivial kernel timings should cluster tightly."""
         t = torch.zeros(1, device="cuda")
         times = bench_time_with_cuda_events(lambda: t.add_(0), warmup=10, rep=100)
-        median = sorted(times)[len(times) // 2]
+        ordered = sorted(times)
+        median = ordered[len(ordered) // 2]
         # Drop top/bottom 10% to get interquartile range
-        trimmed = sorted(times)[10:90]
+        trimmed = ordered[10:90]
         spread = max(trimmed) - min(trimmed)
         assert spread < median * 2.0, (
             f"Trimmed spread {spread:.4f}ms too wide vs median {median:.4f}ms"
