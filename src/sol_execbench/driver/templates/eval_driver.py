@@ -578,7 +578,9 @@ for _workload in workloads:
         continue
 
     # -- Monkey-patch defense before timing --
-    if _reward_hack_check(_workload, check_monkey_patch):
+    if _reward_hack_check(
+        _workload, check_monkey_patch, _integrity_snapshot, globals()
+    ):
         continue
 
     # -- User latency measurement --
