@@ -915,7 +915,7 @@ class TestLoadSafetensors:
                 }
             },
         )
-        with pytest.raises(Exception):
+        with pytest.raises((FileNotFoundError, RuntimeError)):
             load_safetensors(d, wkl, blob_roots=[tmp_path])
 
     def test_skips_non_safetensors_inputs(self, tmp_path):
