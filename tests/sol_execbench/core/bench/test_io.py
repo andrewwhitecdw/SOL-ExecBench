@@ -532,11 +532,12 @@ class TestShiftingMemoryPoolAllocator:
 
         # First call — mutate the returned view in-place
         args = alloc.get_unique_args()
+        original = src.clone()  # independent snapshot before mutation
         args[0].fill_(999.0)
 
         # Second call should still contain the original data
         args2 = alloc.get_unique_args()
-        assert torch.equal(args2[0], src)
+        assert torch.equal(args2[0], original)
 
     def test_shape_preserved(self):
         """Returned tensors have the same shape as the original input."""
