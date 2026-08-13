@@ -649,6 +649,9 @@ class TestBenchGPUTimeWithCuptiGPU:
     time via CUPTI, excluding CPU-side launch overhead.
     """
 
+    # CUPTI performs one extra discovery iteration beyond warmup + rep.
+    DISCOVERY_ITERATIONS = 1
+
     # -- Small kernel timing ------------------------------------------------
 
     def test_trivial_kernel_timing_floor(self):
@@ -712,7 +715,7 @@ class TestBenchGPUTimeWithCuptiGPU:
         2. Expensive: allocator + a large matmul (~1-2ms GPU work)
         """
         warmup, rep = 10, 50
-        total = warmup + rep + 1
+        total = warmup + rep + self.DISCOVERY_ITERATIONS
         base = torch.zeros(64, device="cuda")
         burn = torch.randn(2048, 2048, device="cuda")
 
@@ -745,7 +748,7 @@ class TestBenchGPUTimeWithCuptiGPU:
     def test_setup_called_every_iteration(self):
         """Setup is called for warmup, discovery, and timed iterations."""
         warmup, rep = 5, 20
-        total = warmup + rep + 1
+        total = warmup + rep + self.DISCOVERY_ITERATIONS
         t = torch.zeros(1, device="cuda")
         allocator = ShiftingMemoryPoolAllocator([t], [], total)
 
@@ -770,7 +773,7 @@ class TestBenchGPUTimeWithCuptiGPU:
         should not affect the measured kernel time.
         """
         warmup, rep = 10, 50
-        total = warmup + rep + 1
+        total = warmup + rep + self.DISCOVERY_ITERATIONS
         t = torch.randn(1024, 1024, device="cuda")
 
         # No setup — fn closes over `t`, same data every iteration
@@ -802,7 +805,7 @@ class TestBenchGPUTimeWithCuptiGPU:
         measured kernel time, because setup is outside the timed region.
         """
         warmup, rep = 10, 50
-        total = warmup + rep + 1
+        total = warmup + rep + self.DISCOVERY_ITERATIONS
         kernel_input = torch.randn(512, 512, device="cuda")
 
         # Small extra tensor (1KB) alongside the kernel input
