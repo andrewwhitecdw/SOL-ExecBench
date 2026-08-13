@@ -232,7 +232,7 @@ def bench_time_with_cuda_events(
         Number of timed iterations (default: 100).
     setup : Callable[[], Any] | None
         Called before each timed iteration; its return value is passed to *fn*.
-        Setup time is **not** included in measurements. This method should only enqueue operations onto the default stream and should not explcitly synchronize.
+        Setup time is **not** included in measurements. This method should only enqueue operations onto the default stream and should not explicitly synchronize.
     device : str
         CUDA device for cache-clearing buffer (default: ``"cuda"``).
 
