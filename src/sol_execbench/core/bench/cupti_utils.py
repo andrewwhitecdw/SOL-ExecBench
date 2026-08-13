@@ -31,7 +31,14 @@ _libstdcxx.__cxa_demangle.argtypes = [
     ctypes.POINTER(ctypes.c_size_t),
     ctypes.POINTER(ctypes.c_int),
 ]
-_libstdcxx.__cxa_demangle.restype = ctypes.c_char_p
+# Return the raw allocated pointer so we can free it after decoding.
+_libstdcxx.__cxa_demangle.restype = ctypes.c_void_p
+
+# __cxa_demangle allocates its output buffer with malloc when output_buffer is
+# NULL; the caller must free the returned pointer.
+_libc_free = ctypes.CDLL(None).free
+_libc_free.argtypes = [ctypes.c_void_p]
+_libc_free.restype = None
 
 
 @lru_cache(maxsize=4096)
@@ -41,7 +48,10 @@ def _demangle(name: str) -> str:
     result = _libstdcxx.__cxa_demangle(name.encode(), None, None, ctypes.byref(status))
     if status.value != 0:
         return name
-    return result.decode().replace(" >", ">")
+    try:
+        return ctypes.string_at(result).decode().replace(" >", ">")
+    finally:
+        _libc_free(result)
 
 
 @dataclass(frozen=True)
