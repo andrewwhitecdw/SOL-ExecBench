@@ -70,7 +70,7 @@ def _summarize_statistics(
 
 
 def _get_empty_cache_for_benchmark(device) -> torch.Tensor:
-    """Create a 256 MB buffer for clearing L2 cache before benchmark runs."""
+    """Create a buffer twice the L2 cache size for clearing cache before benchmark runs."""
     # Double the L2 cache size just to be safe
     cache_size = get_l2_cache_size(device) * 2
     return torch.empty(int(cache_size), dtype=torch.int8, device=device)
