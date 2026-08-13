@@ -328,7 +328,7 @@ class TestBenchTimeWithCUDAEvents:
             def __init__(self, enable_timing=False):
                 self._enable_timing = enable_timing
 
-            def record(self):
+            def record(self, stream=None):
                 pass
 
             def elapsed_time(self, end):
@@ -337,10 +337,11 @@ class TestBenchTimeWithCUDAEvents:
         return MockEvent
 
     def test_bench_time_with_cuda_events_calls_setup_for_each_rep(self, monkeypatch):
-        """setup() is called once per timed iteration (not during measurement)."""
+        """setup() is called once per iteration and its result is passed to fn()."""
         MockEvent = self._make_mock_event()
         monkeypatch.setattr(torch.cuda, "Event", MockEvent)
         monkeypatch.setattr(torch.cuda, "synchronize", lambda: None)
+        monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
 
         setup_calls = []
         fn_calls = []
@@ -352,9 +353,9 @@ class TestBenchTimeWithCUDAEvents:
         def fn(data):
             fn_calls.append(data)
 
-        # Can't test do_bench directly without CUDA
-        # Instead, test clone_args + setup integration at unit level
-        pass  # Covered by clone_args tests above
+        bench_time_with_cuda_events(fn, warmup=3, rep=5, setup=setup)
+        assert len(setup_calls) == 8
+        assert fn_calls == ["data"] * 8
 
     def test_bench_time_with_cuda_events_warmup_and_rep(self, monkeypatch):
         """Warmup and rep counts are respected."""
