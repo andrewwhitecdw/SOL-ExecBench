@@ -122,7 +122,7 @@ def _rand_tensor(
 
     # booleans
     if dtype is torch.bool:
-        return torch.randint(0, 2, shape, dtype=torch.bool, device=device)
+        return torch.randint(0, 2, shape, device=device).to(torch.bool)
 
     # integers
     if dtype in (torch.int8, torch.int16, torch.int32, torch.int64):
