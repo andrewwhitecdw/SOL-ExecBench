@@ -238,7 +238,6 @@ else:
     _cpp_ext.load = _blocked_cpp_ext_load
     _cpp_ext.load_inline = _blocked_cpp_ext_load
 
-    sys.path.insert(0, str(STAGING_DIR))
     _mod_name = (
         _entry_module_or_file.removesuffix(".py").replace("/", ".").replace(os.sep, ".")
     )
