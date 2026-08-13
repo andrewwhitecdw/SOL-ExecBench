@@ -633,7 +633,7 @@ class TestShiftingMemoryPoolAllocator:
         entry = alloc._input_entries[0]
         # Pool should be sized by storage_span (seq), not logical numel (batch*seq)
         assert entry["storage_span"] == seq
-        expected_pool = seq + alloc._offset_blocks[-1] * (256 // src.element_size())
+        expected_pool = seq + alloc._offset_blocks[-1] * (ShiftingMemoryPoolAllocator._POOL_ALIGNMENT // src.element_size())
         assert entry["pool"].numel() == expected_pool
 
         for _ in range(iters):
