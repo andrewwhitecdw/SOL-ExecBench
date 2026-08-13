@@ -289,7 +289,7 @@ def time_runnable(
     methodology: Literal["cuda_events", "cupti"] = "cupti",
     seed: int = 0,
 ) -> Union[float, list[float]]:
-    """Time the execution of a callable using CUDA events.
+    """Time the execution of a callable using CUDA events or CUPTI.
 
     Creates a :class:`ShiftingMemoryPoolAllocator` from *inputs* and *outputs*
     so each timed iteration receives arguments with a unique ``data_ptr``.
