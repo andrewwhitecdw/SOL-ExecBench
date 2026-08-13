@@ -358,15 +358,18 @@ class TestBenchTimeWithCUDAEvents:
 
     def test_bench_time_with_cuda_events_warmup_and_rep(self, monkeypatch):
         """Warmup and rep counts are respected."""
-        MockEvent = self._make_mock_event(0.5)
+        MockEvent = self._make_mock_event()
         monkeypatch.setattr(torch.cuda, "Event", MockEvent)
         monkeypatch.setattr(torch.cuda, "synchronize", lambda: None)
 
-        # Verify the return value is correct for the mock
-        # This verifies _summarize_statistics integration
-        times = [0.5] * 5
-        result = _summarize_statistics(times, "mean")
-        assert result == 0.5
+        fn_calls = []
+
+        def fn():
+            fn_calls.append(1)
+
+        times = bench_time_with_cuda_events(fn, warmup=2, rep=5)
+        assert times == [0.1] * 5
+        assert len(fn_calls) == 7  # 2 warmup + 5 timed
 
     def test_bench_time_with_cuda_events_return_modes(self):
         """Different return_mode values produce correct summaries."""
