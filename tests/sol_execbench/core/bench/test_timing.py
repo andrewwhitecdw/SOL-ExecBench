@@ -362,11 +362,17 @@ class TestBenchTimeWithCUDAEvents:
         monkeypatch.setattr(torch.cuda, "Event", MockEvent)
         monkeypatch.setattr(torch.cuda, "synchronize", lambda: None)
 
-        # Verify the return value is correct for the mock
-        # This verifies _summarize_statistics integration
-        times = [0.5] * 5
-        result = _summarize_statistics(times, "mean")
+        fn_calls = []
+
+        def fn():
+            fn_calls.append(1)
+
+        # Mean mode also exercises _summarize_statistics integration
+        result = bench_time_with_cuda_events(
+            fn, warmup=3, rep=5, return_mode="mean"
+        )
         assert result == 0.5
+        assert len(fn_calls) == 3 + 5
 
     def test_bench_time_with_cuda_events_return_modes(self):
         """Different return_mode values produce correct summaries."""
