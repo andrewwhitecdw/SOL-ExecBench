@@ -70,20 +70,19 @@ def _call_and_collect_outputs(
     if dps:
         outputs = allocate_outputs(definition, resolved_axes, device)
         fn(*inputs, *outputs)
-        if torch.cuda.is_available():
-            torch.cuda.synchronize(device)
-        return outputs
     else:
         result = fn(*inputs)
-        if torch.cuda.is_available():
-            torch.cuda.synchronize(device)
         out_dict = normalize_outputs(
             result,
             device=torch.device(device),
             output_names=output_names,
             output_dtypes=output_dtypes_torch,
         )
-        return [out_dict[n] for n in output_names]
+        outputs = [out_dict[n] for n in output_names]
+
+    if torch.cuda.is_available():
+        torch.cuda.synchronize(device)
+    return outputs
 
 
 # ── Load problem ─────────────────────────────────────────────────────────────
