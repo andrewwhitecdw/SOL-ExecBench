@@ -72,7 +72,6 @@ class TestRandTensor:
     def test_bool(self):
         t = _rand_tensor([100], torch.bool, torch.device("cpu"))
         assert t.dtype == torch.bool
-        assert set(t.unique().tolist()).issubset({True, False})
 
     def test_int8(self):
         t = _rand_tensor([100], torch.int8, torch.device("cpu"))
