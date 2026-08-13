@@ -973,11 +973,12 @@ class TestTimeRunnable:
             return_mode="all",
         )
 
-        spread_ratio = max(times) / min(times) if min(times) > 0 else float("inf")
+        trimmed = sorted(times)[len(times) // 10 : -len(times) // 10]
+        spread_ratio = max(trimmed) / min(trimmed) if min(trimmed) > 0 else float("inf")
 
         assert spread_ratio < max_spread_ratio, (
             f"mm[{size}x{size}] trimmed spread ratio {spread_ratio:.2f}x exceeds "
-            f"{max_spread_ratio}x (min={min(times):.4f}ms, max={max(times):.4f}ms)"
+            f"{max_spread_ratio}x (min={min(trimmed):.4f}ms, max={max(trimmed):.4f}ms)"
         )
 
     def test_variance_decreases_with_compute_intensity(self):
