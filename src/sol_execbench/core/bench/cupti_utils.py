@@ -31,17 +31,28 @@ _libstdcxx.__cxa_demangle.argtypes = [
     ctypes.POINTER(ctypes.c_size_t),
     ctypes.POINTER(ctypes.c_int),
 ]
-_libstdcxx.__cxa_demangle.restype = ctypes.c_char_p
+_libstdcxx.__cxa_demangle.restype = ctypes.c_void_p
+
+# libc free is needed to release the malloc'd C string returned by __cxa_demangle.
+_libc = ctypes.CDLL(None)
+_libc.free.argtypes = [ctypes.c_void_p]
+_libc.free.restype = None
 
 
 @lru_cache(maxsize=4096)
 def _demangle(name: str) -> str:
     """Return the demangled C++ symbol name when libstdc++ can decode it."""
     status = ctypes.c_int()
-    result = _libstdcxx.__cxa_demangle(name.encode(), None, None, ctypes.byref(status))
+    result_ptr = _libstdcxx.__cxa_demangle(
+        name.encode(), None, None, ctypes.byref(status)
+    )
     if status.value != 0:
         return name
-    return result.decode().replace(" >", ">")
+    try:
+        demangled = ctypes.cast(result_ptr, ctypes.c_char_p).value
+        return demangled.decode().replace(" >", ">")
+    finally:
+        _libc.free(result_ptr)
 
 
 @dataclass(frozen=True)
