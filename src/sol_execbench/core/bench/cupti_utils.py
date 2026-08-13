@@ -80,7 +80,7 @@ class CuptiKernelInfo:
             return "MEMCPY"
         if activity.kind == cupti.ActivityKind.MEMSET:
             return "MEMSET"
-        return None
+        return str(getattr(activity, "name", activity.kind))
 
     @staticmethod
     def get_bytes(activity):
