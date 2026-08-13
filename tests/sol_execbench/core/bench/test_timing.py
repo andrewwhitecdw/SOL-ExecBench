@@ -322,13 +322,13 @@ class TestCuptiTimingAttribution:
 class TestBenchTimeWithCUDAEvents:
     @staticmethod
     def _make_mock_event(elapsed_ms: float = 0.1):
-        """Create a mock CUDA Event class for testing do_bench without GPU."""
+        """Create a mock CUDA Event class for testing bench_time_with_cuda_events without GPU."""
 
         class MockEvent:
             def __init__(self, enable_timing=False):
-                self._enable_timing = enable_timing
+                pass
 
-            def record(self):
+            def record(self, stream=None):
                 pass
 
             def elapsed_time(self, end):
@@ -337,7 +337,7 @@ class TestBenchTimeWithCUDAEvents:
         return MockEvent
 
     def test_bench_time_with_cuda_events_calls_setup_for_each_rep(self, monkeypatch):
-        """setup() is called once per timed iteration (not during measurement)."""
+        """setup() and fn() are invoked once per warmup+rep iteration."""
         MockEvent = self._make_mock_event()
         monkeypatch.setattr(torch.cuda, "Event", MockEvent)
         monkeypatch.setattr(torch.cuda, "synchronize", lambda: None)
@@ -347,14 +347,18 @@ class TestBenchTimeWithCUDAEvents:
 
         def setup():
             setup_calls.append(1)
-            return "data"
+            return ["data"]
 
-        def fn(data):
-            fn_calls.append(data)
+        def fn(args):
+            fn_calls.append(args[0])
 
-        # Can't test do_bench directly without CUDA
-        # Instead, test clone_args + setup integration at unit level
-        pass  # Covered by clone_args tests above
+        result = bench_time_with_cuda_events(
+            fn, warmup=2, rep=3, setup=setup, return_mode="all"
+        )
+
+        assert len(setup_calls) == 5
+        assert len(fn_calls) == 5
+        assert result == pytest.approx([0.1, 0.1, 0.1])
 
     def test_bench_time_with_cuda_events_warmup_and_rep(self, monkeypatch):
         """Warmup and rep counts are respected."""
