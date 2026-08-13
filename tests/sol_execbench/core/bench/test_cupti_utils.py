@@ -1,17 +1,19 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
+from dataclasses import dataclass
+
 import pytest
 
 from sol_execbench.core.bench.cupti_utils import _demangle, select_activity_sequence
 
 
+@dataclass
 class Kernel:
-    def __init__(self, name, correlation_id, start, end):
-        self.name = name
-        self.correlation_id = correlation_id
-        self.start = start
-        self.end = end
+    name: str
+    correlation_id: int
+    start: int
+    end: int
 
     def kernel_string(self):
         return self.name
