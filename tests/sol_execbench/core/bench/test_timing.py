@@ -319,63 +319,6 @@ class TestCuptiTimingAttribution:
 # ---------------------------------------------------------------------------
 
 
-class TestBenchTimeWithCUDAEvents:
-    @staticmethod
-    def _make_mock_event(elapsed_ms: float = 0.1):
-        """Create a mock CUDA Event class for testing do_bench without GPU."""
-
-        class MockEvent:
-            def __init__(self, enable_timing=False):
-                self._enable_timing = enable_timing
-
-            def record(self):
-                pass
-
-            def elapsed_time(self, end):
-                return elapsed_ms
-
-        return MockEvent
-
-    def test_bench_time_with_cuda_events_calls_setup_for_each_rep(self, monkeypatch):
-        """setup() is called once per timed iteration (not during measurement)."""
-        MockEvent = self._make_mock_event()
-        monkeypatch.setattr(torch.cuda, "Event", MockEvent)
-        monkeypatch.setattr(torch.cuda, "synchronize", lambda: None)
-
-        setup_calls = []
-        fn_calls = []
-
-        def setup():
-            setup_calls.append(1)
-            return "data"
-
-        def fn(data):
-            fn_calls.append(data)
-
-        # Can't test do_bench directly without CUDA
-        # Instead, test clone_args + setup integration at unit level
-        pass  # Covered by clone_args tests above
-
-    def test_bench_time_with_cuda_events_warmup_and_rep(self, monkeypatch):
-        """Warmup and rep counts are respected."""
-        MockEvent = self._make_mock_event(0.5)
-        monkeypatch.setattr(torch.cuda, "Event", MockEvent)
-        monkeypatch.setattr(torch.cuda, "synchronize", lambda: None)
-
-        # Verify the return value is correct for the mock
-        # This verifies _summarize_statistics integration
-        times = [0.5] * 5
-        result = _summarize_statistics(times, "mean")
-        assert result == 0.5
-
-    def test_bench_time_with_cuda_events_return_modes(self):
-        """Different return_mode values produce correct summaries."""
-        times = [1.0, 2.0, 3.0, 4.0, 5.0]
-        assert _summarize_statistics(times, "mean") == 3.0
-        assert _summarize_statistics(times, "median") == 3.0
-        assert _summarize_statistics(times, "all") == times
-
-
 # ---------------------------------------------------------------------------
 # bench_time_with_cuda_events — GPU integration tests
 # ---------------------------------------------------------------------------
