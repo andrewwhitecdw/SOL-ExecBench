@@ -902,7 +902,7 @@ class TestLoadSafetensors:
         assert "a" in result
 
     def test_missing_file_raises(self, tmp_path):
-        pytest.importorskip("safetensors")
+        pytest.importorskip("safetensors.torch")
         d = _make_definition()
         wkl = Workload(
             uuid="u",
@@ -920,7 +920,7 @@ class TestLoadSafetensors:
 
     def test_skips_non_safetensors_inputs(self, tmp_path):
         """Random inputs are not loaded by load_safetensors — result dict is empty."""
-        pytest.importorskip("safetensors")
+        pytest.importorskip("safetensors.torch")
         d = _make_definition()
         wkl = _make_workload()  # all random
         result = load_safetensors(d, wkl, blob_roots=[tmp_path])
