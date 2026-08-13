@@ -301,7 +301,7 @@ class TestCuptiTimingAttribution:
                 self._kernel("user_c", 7, 110, 115),
                 self._kernel("user_a", 8, 120, 125),
                 self._kernel("user_b", 9, 130, 135),
-                self._kernel("user_a", 10, 150, 155),
+                self._kernel("user_a", 10, 140, 145),
             ],
             [100, 400],
         )
