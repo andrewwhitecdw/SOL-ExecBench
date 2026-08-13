@@ -61,7 +61,7 @@ class CuptiKernelInfo:
     @classmethod
     def from_activity(cls, activity):
         return cls(
-            name=cls.set_kernel_name(activity),
+            name=cls.get_kernel_name(activity),
             start=activity.start,
             end=activity.end,
             correlation_id=activity.correlation_id,
@@ -73,7 +73,7 @@ class CuptiKernelInfo:
         )
 
     @staticmethod
-    def set_kernel_name(activity):
+    def get_kernel_name(activity):
         if activity.kind == cupti.ActivityKind.CONCURRENT_KERNEL:
             return _demangle(activity.name)
         if activity.kind == cupti.ActivityKind.MEMCPY:
