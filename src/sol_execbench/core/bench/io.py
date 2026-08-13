@@ -544,7 +544,7 @@ def allocate_outputs(
     Returns
     -------
     list[torch.Tensor]
-        List of allocated (uninitialized) output tensors in definition order.
+        List of allocated zero-filled output tensors in definition order.
     """
     output_shapes = list(definition.get_output_shapes(resolved_axes).values())
 
