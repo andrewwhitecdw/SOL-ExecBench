@@ -797,7 +797,7 @@ class TestGenInputs:
             axes={"N": {"type": "var"}},
             inputs={
                 "a": {"shape": ["N"], "dtype": "float32"},
-                "s": {"shape": ["N"], "dtype": "float32"},
+                "s": {"shape": [], "dtype": "float32"},
             },
             outputs={"b": {"shape": ["N"], "dtype": "float32"}},
             reference="def run(a, s): return a",
