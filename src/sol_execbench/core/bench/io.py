@@ -687,6 +687,7 @@ class ShiftingMemoryPoolAllocator:
             )
 
         result: List[Any] = []
+        self._live_rebased_tensors.clear()
         idx = self._call_idx
         block_offset = self._offset_blocks[idx]
 
