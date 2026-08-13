@@ -42,6 +42,11 @@ def _cast_to_fp4x2(x: torch.Tensor) -> torch.Tensor:
     Returns:
         uint8 tensor of shape (..., cols//2) with packed FP4 values
     """
+    if x.shape[-1] % 2 != 0:
+        raise ValueError(
+            f"FP4 packing requires an even number of columns, got {x.shape[-1]}"
+        )
+
     result = torch.zeros_like(x, dtype=torch.uint8)
 
     # Positive values
